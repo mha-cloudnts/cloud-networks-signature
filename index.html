@@ -90,7 +90,7 @@
       </select>
       <div id="bannerHtmlFields">
         <label>العنوان الرئيسي</label>
-        <input type="text" id="bannerTitle" class="ltr" value="Your Trusted Partner in Networking & Cloud Solutions">
+        <input type="text" id="bannerTitle" class="ltr" value="Powering Tomorrow&#39;s IT Infrastructure.">
         <label>سطر فرعي</label>
         <input type="text" id="bannerSub" class="ltr" value="Networking  •  Cloud  •  Security  •  Data Center">
       </div>
@@ -274,7 +274,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v2", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v3", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -302,7 +302,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v2")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v3")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
