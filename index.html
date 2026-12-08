@@ -161,43 +161,53 @@ const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").repl
 const href = w => { w = (w||"").trim(); return !w ? "" : /^https?:\/\//i.test(w) ? w : "https://" + w; };
 const telHref = t => "tel:" + (t||"").replace(/[^\d+]/g,"");
 const txt = (size, lh, color, extra = "") => `font-family:${FONT};font-size:${size}px;line-height:${lh}px;mso-line-height-rule:exactly;color:${color};${extra}`;
-// Outlook (Word engine) ignores styles on <div> and <table> and underlines links:
-// every text sits in a styled <td> AND a styled <span>, links wrap a span, backgrounds sit on <td>.
-const sp = (html, size, lh, color, extra = "") => `<span style="${txt(size,lh,color,extra)}">${html}</span>`;
-const link = (url, text, color, size, lh, extra = "") => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${sp(esc(text), size, lh, color, "text-decoration:none;" + extra)}</a>`;
+const link = (url, text, color = BLACK) => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${esc(text)}</a>`;
 
 function data(){
   const d = {}; ids.forEach(i => d[i] = $(i).value.trim());
   d.logo = d.logoUrl || uploadedLogo || EMBEDDED_LOGO;
   d.site = href(d.website);
   d.contacts = [];
-  if (d.mobile)  d.contacts.push({label:"Mobile", html: link(telHref(d.mobile), d.mobile, BLACK, 13, 20)});
-  if (d.email)   d.contacts.push({label:"Email",  html: link("mailto:" + d.email, d.email, BLACK, 13, 20)});
-  if (d.website) d.contacts.push({label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""), BLACK, 13, 20)});
-  if (d.city)    d.contacts.push({label:"City",   html: sp(esc(d.city), 13, 20, BLACK)});
+  if (d.mobile)  d.contacts.push({label:"Mobile", html: link(telHref(d.mobile), d.mobile)});
+  if (d.email)   d.contacts.push({label:"Email",  html: link("mailto:" + d.email, d.email)});
+  if (d.website) d.contacts.push({label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""))});
+  if (d.city)    d.contacts.push({label:"City",   html: esc(d.city)});
   return d;
 }
 
+/* Outlook-tested pattern:
+   - every line is its own <tr><td>, the font set on that <td>
+   - vertical spacing = fixed-height rows (font-size:0;line-height:0), not padding or margins
+   - fixed column widths (table-layout:fixed, width/min-width/max-width), gaps as their own columns
+   - name in a <p> with margin:0.1pt so Word doesn't add its paragraph spacing */
+const T = `role="presentation" cellpadding="0" cellspacing="0" border="0"`;
+const gapRow = (h, bg = "") => `<tr><td height="${h}"${bg ? ` bgcolor="${bg}"` : ""} style="height:${h}px;${bg ? `background-color:${bg};` : ""}font-size:0;line-height:0;mso-line-height-rule:exactly;">&nbsp;</td></tr>`;
+const fixedTd = (w, extra = "") => `width="${w}" style="width:${w}px;min-width:${w}px;max-width:${w}px;${extra}"`;
+
 function logoImg(d, w){
   const h = Math.round(w * LOGO_RATIO);
-  const img = `<img src="${esc(d.logo)}" width="${w}" height="${h}" alt="Cloud Networks" style="display:block;width:${w}px;height:${h}px;max-width:${w}px;border:0;outline:none;text-decoration:none;">`;
+  const img = `<img src="${esc(d.logo)}" width="${w}" height="${h}" alt="Cloud Networks" style="display:block;width:${w}px;height:${h}px;border:0;margin:0;padding:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;">`;
   return d.site ? `<a href="${esc(d.site)}" style="text-decoration:none;">${img}</a>` : img;
 }
 
 function banner(d){
   if (d.bannerType === "html"){
-    const VW = 110, MW = W - 8 - (d.site ? VW : 0);
-    return `<tr><td style="padding:16px 0 0 0;">
-<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
+    const VW = d.site ? 110 : 0, MW = W - 8 - 16 - VW;
+    return `${gapRow(16)}
+<tr><td>
+<table ${T} width="${W}" style="width:${W}px;border-collapse:collapse;table-layout:fixed;">
 <tr>
-<td width="8" bgcolor="${RED}" style="width:8px;background-color:${RED};font-size:1px;line-height:1px;">&nbsp;</td>
-<td width="${MW}" height="64" valign="middle" bgcolor="${BLACK}" style="width:${MW}px;height:64px;background-color:${BLACK};padding:0 16px;">
-<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(14,20,"#ffffff","font-weight:bold;")}">${sp(esc(d.bannerTitle),14,20,"#ffffff","font-weight:bold;")}</td></tr>
-<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(11,16,"#bbbbbb")}">${sp(esc(d.bannerSub),11,16,"#bbbbbb")}</td></tr>
+<td ${fixedTd(8, `background-color:${RED};font-size:0;line-height:0;`)} bgcolor="${RED}">&nbsp;</td>
+<td ${fixedTd(16, `background-color:${BLACK};font-size:0;line-height:0;`)} bgcolor="${BLACK}">&nbsp;</td>
+<td ${fixedTd(MW, `background-color:${BLACK};vertical-align:middle;`)} bgcolor="${BLACK}" valign="middle">
+<table ${T} width="100%" style="border-collapse:collapse;">
+${gapRow(14, BLACK)}
+<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(14,20,"#ffffff","font-weight:bold;")}">${esc(d.bannerTitle)}</td></tr>
+<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(11,16,"#bbbbbb")}">${esc(d.bannerSub)}</td></tr>
+${gapRow(14, BLACK)}
 </table>
 </td>
-${d.site ? `<td width="${VW}" height="64" align="center" valign="middle" bgcolor="${RED}" style="width:${VW}px;height:64px;background-color:${RED};${txt(12,16,"#ffffff","font-weight:bold;")}">${link(d.site, "Visit Us ›", "#ffffff", 12, 16, "font-weight:bold;")}</td>` : ""}
+${d.site ? `<td ${fixedTd(VW, `background-color:${RED};text-align:center;vertical-align:middle;${txt(12,16,"#ffffff","font-weight:bold;")}`)} bgcolor="${RED}" align="center" valign="middle"><a href="${esc(d.site)}" style="color:#ffffff;text-decoration:none;font-weight:bold;">Visit Us &#8250;</a></td>` : ""}
 </tr>
 </table>
 </td></tr>`;
@@ -207,32 +217,37 @@ ${d.site ? `<td width="${VW}" height="64" align="center" valign="middle" bgcolor
     if (!src) return "";
     let img = `<img src="${esc(src)}" width="${W}" alt="Cloud Networks" style="display:block;width:${W}px;max-width:${W}px;height:auto;border:0;outline:none;text-decoration:none;">`;
     if (d.bannerLink) img = `<a href="${esc(href(d.bannerLink))}" style="text-decoration:none;">${img}</a>`;
-    return `<tr><td style="padding:16px 0 0 0;">${img}</td></tr>`;
+    return `${gapRow(16)}<tr><td>${img}</td></tr>`;
   }
   return "";
 }
 
-/* Card layout: logo panel left; name, title and labelled contact lines right; banner below */
+/* Card layout: grey logo panel with red bar | gap | name, title, line, contacts; banner below */
 function build(){
   const d = data();
-  const L = 180;
-  // one line per contact: "Mobile: +966…" (red label, value right after it)
-  const rows = d.contacts.map((c, i) => {
-    const pb = i < d.contacts.length - 1 ? 4 : 0;
-    return `<tr><td valign="top" style="padding:0 0 ${pb}px 0;${txt(13,20,BLACK,"white-space:nowrap;")}">${sp(c.label + ":",13,20,RED,"font-weight:bold;")}${sp("&nbsp;",13,20,BLACK)}${c.html}</td></tr>`; }).join("");
-  const html = `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
-<tr><td style="padding:0;">
-<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
+  const L = 180, GAP = 22, R = W - L - GAP, LOGO_W = 140;
+  const line = c => `<tr><td style="${txt(13,20,BLACK,"white-space:nowrap;")}"><span style="color:${RED};font-weight:bold;">${c.label}:</span>&nbsp;${c.html}</td></tr>`;
+  const html = `<table ${T} width="${W}" style="width:${W}px;border-collapse:collapse;font-family:${FONT};">
+<tr><td>
+<table ${T} width="${W}" style="width:${W}px;border-collapse:collapse;table-layout:fixed;">
 <tr>
-<td width="${L}" align="center" valign="middle" bgcolor="${LIGHT}" style="width:${L}px;background-color:${LIGHT};padding:22px 0;border-bottom:4px solid ${RED};">
-<table cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;margin:0 auto;"><tr><td>${logoImg(d, 140)}</td></tr></table>
+<td ${fixedTd(L, "vertical-align:top;")} valign="top">
+<table ${T} width="${L}" style="width:${L}px;border-collapse:collapse;">
+${gapRow(22, LIGHT)}
+<tr><td bgcolor="${LIGHT}" align="center" style="background-color:${LIGHT};text-align:center;"><table ${T} align="center" style="margin:0 auto;"><tr><td>${logoImg(d, LOGO_W)}</td></tr></table></td></tr>
+${gapRow(22, LIGHT)}
+${gapRow(4, RED)}
+</table>
 </td>
-<td valign="middle" style="padding:0 0 0 22px;">
-<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-<tr><td style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
-<tr><td style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
-<tr><td style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
-${rows}
+<td ${fixedTd(GAP, "font-size:0;line-height:0;")}>&nbsp;</td>
+<td ${fixedTd(R, "vertical-align:middle;")} valign="middle">
+<table ${T} width="100%" style="border-collapse:collapse;">
+<tr><td><p style="margin:0.1pt;${txt(20,26,BLACK,"font-weight:bold;")}">${esc(d.name)}</p></td></tr>
+<tr><td style="${txt(13,18,RED,"font-weight:bold;")}">${esc(d.title)}</td></tr>
+${gapRow(8)}
+<tr><td><table ${T} width="40" style="width:40px;border-collapse:collapse;">${gapRow(2, RED)}</table></td></tr>
+${gapRow(10)}
+${d.contacts.map(line).join("")}
 </table>
 </td>
 </tr>
@@ -248,7 +263,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-outlook-v2", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-outlook-v3", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -275,7 +290,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v2")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v3")||"null");
   if (s) ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
 } catch(e){}
 
