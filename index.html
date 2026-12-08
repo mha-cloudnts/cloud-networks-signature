@@ -198,11 +198,13 @@ function data(){
   d.site = href(d.website);
   const base = d.iconsBase.replace(/\/+$/,"");
   d.icon = n => base ? `${href(base)}/${n}.png` : (iconData[n] || "");
+  // icon and text are both vertical-align:middle, so their centres meet whatever font size the mail editor applies
+  const MID = "vertical-align:middle;";
   d.contacts = [];
-  if (d.mobile)  d.contacts.push({icon:"phone",    label:"Mobile", html: link(telHref(d.mobile), d.mobile)});
-  if (d.email)   d.contacts.push({icon:"email",    label:"Email",  html: link("mailto:" + d.email, d.email)});
-  if (d.website) d.contacts.push({icon:"web",      label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""))});
-  if (d.city)    d.contacts.push({icon:"location", label:"City",   html: sp(esc(d.city), 13, ICON, BLACK)});
+  if (d.mobile)  d.contacts.push({icon:"phone",    label:"Mobile", html: link(telHref(d.mobile), d.mobile, BLACK, 13, ICON, MID)});
+  if (d.email)   d.contacts.push({icon:"email",    label:"Email",  html: link("mailto:" + d.email, d.email, BLACK, 13, ICON, MID)});
+  if (d.website) d.contacts.push({icon:"web",      label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""), BLACK, 13, ICON, MID)});
+  if (d.city)    d.contacts.push({icon:"location", label:"City",   html: sp(esc(d.city), 13, ICON, BLACK, MID)});
   return d;
 }
 
@@ -279,7 +281,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v8", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v9", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -307,7 +309,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v8")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v9")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
