@@ -246,7 +246,8 @@ ${banner(d)}
 /* ---------- Card design: logo panel left, icon list right ---------- */
 function buildCard(d){
   const L = 180;
-  const rows = d.contacts.map((c, i) => { const pb = i < d.contacts.length - 1 ? 6 : 0; return `<tr>${iconCell(d, c.icon, pb)}<td valign="middle" style="padding:0 0 ${pb}px 0;${txt(13,ICON,BLACK,"white-space:nowrap;")}">${c.html}</td></tr>`; }).join("");
+  // one cell per line, icon inline next to the text: webmail editors can't stretch a separate icon cell
+  const rows = d.contacts.map((c, i) => { const pb = i < d.contacts.length - 1 ? 6 : 0; return `<tr><td valign="middle" style="padding:0 0 ${pb}px 0;${txt(13,ICON,BLACK,"white-space:nowrap;")}"><img src="${esc(d.icon(c.icon))}" width="${ICON}" height="${ICON}" alt="" align="absmiddle" style="width:${ICON}px;height:${ICON}px;border:0;outline:none;vertical-align:middle;">&nbsp;&nbsp;${c.html}</td></tr>`; }).join("");
   return outer(`<tr><td style="padding:0;">
 <table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
 <tr>
@@ -274,7 +275,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v6", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v7", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -302,7 +303,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v6")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v7")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
