@@ -56,9 +56,9 @@
     <label>رقم الجوال</label>
     <input type="tel" id="mobile" class="ltr" value="+966 50 000 0000">
     <label>البريد الإلكتروني</label>
-    <input type="email" id="email" class="ltr" value="name@cloudnetworks.com">
+    <input type="email" id="email" class="ltr" value="name@cloudnts.com">
     <label>موقع الشركة</label>
-    <input type="text" id="website" class="ltr" value="www.cloudnetworks.com">
+    <input type="text" id="website" class="ltr" value="www.cloudnts.com">
     <label>المدينة</label>
     <input type="text" id="city" class="ltr" value="Riyadh, Saudi Arabia">
 
@@ -96,12 +96,12 @@
       </div>
       <div id="bannerImgFields" style="display:none">
         <label>رابط صورة البنر (مُفضّل)</label>
-        <input type="url" id="bannerUrl" class="ltr" placeholder="https://cloudnetworks.com/banner.png">
+        <input type="url" id="bannerUrl" class="ltr" placeholder="https://cloudnts.com/banner.png">
         <label>أو ارفع صورة البنر</label>
         <input type="file" id="bannerFile" accept="image/*">
         <small class="hint">المقاس المثالي: 1120×160 بكسل (تُعرض 560×80).</small>
         <label>رابط عند الضغط على البنر (اختياري)</label>
-        <input type="url" id="bannerLink" class="ltr" placeholder="https://cloudnetworks.com/offer">
+        <input type="url" id="bannerLink" class="ltr" placeholder="https://cloudnts.com/offer">
       </div>
     </fieldset>
 
@@ -274,7 +274,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v4", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v5", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -302,7 +302,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v4")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v5")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
