@@ -1,14 +1,15 @@
-# Cloud Networks – Email Signature Generator
+# Cloud Networks – Outlook Email Signature Generator
 
-Open `index.html` in a browser to edit the signature details (name, title, mobile, email, website, city, logo, banner), preview it live, and copy it into Outlook.
+Live page: https://mohassan-mejdaf.github.io/cloud-networks-signature/
 
-- Card layout with red round icons, fixed 560px width
-- Built with tables and inline styles so it keeps its layout in Gmail
-- `logo.png` is the company logo (also embedded inside `index.html`)
+Edit the signature details (name, title, mobile, email, website, city, logo, banner), preview it live, then add it to Outlook.
 
-## Hosted images (GitHub Pages)
+- Card layout: logo panel, name and title, labelled contact lines, banner below
+- Fixed 560px width; built with tables, every text styled on its cell and span so Outlook (Word engine) keeps fonts and colours
+- Logo is loaded from https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png (also embedded in `index.html` as a fallback)
 
-The signature loads its images from GitHub Pages, so they are not sent as attachments:
+## Add it to Outlook
 
-- Logo: https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png
-- Icons: https://mohassan-mejdaf.github.io/cloud-networks-signature/icons/ (`phone.png`, `email.png`, `web.png`, `location.png`)
+**Classic Outlook (most reliable):** create a signature named `Cloud Networks` in Outlook, close Outlook, download the `.htm` from the page and replace `%APPDATA%\Microsoft\Signatures\Cloud Networks.htm`, then reopen Outlook.
+
+**Paste:** copy the signature from the page and paste it in the signature editor. In classic Outlook choose **Keep Source Formatting** from the (Ctrl) paste options.

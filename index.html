@@ -31,18 +31,18 @@
   .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none}
   .toast.show{opacity:1}
   textarea#code{height:160px;font-family:Consolas,monospace;font-size:12px;direction:ltr}
-  .note{font-size:12.5px;color:#555;line-height:1.7}
+  .note{font-size:13px;color:#444;line-height:1.8}
   .note b{color:#111}
-  .note ol{padding-right:18px;margin:6px 0}
+  .note h3{font-size:14px;margin:14px 0 4px;color:#E31E24}
+  .note ol{padding-right:20px;margin:4px 0}
+  .note code{direction:ltr;unicode-bidi:embed;background:#f3f3f4;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
   small.hint{display:block;color:#888;font-size:11.5px;margin-top:3px}
-  .icon-strip{display:flex;gap:8px;align-items:center;margin-top:8px}
-  .icon-strip img{width:28px;height:28px}
 </style>
 </head>
 <body>
 <header>
-  <h1>مولّد توقيع البريد – Cloud Networks</h1>
-  <p>عدّل البيانات، شوف المعاينة مباشرة، وانسخ التوقيع للصقه في Outlook. التوقيع مبني بجداول وأبعاد ثابتة (عرض 560px) عشان يفضل زي ما هو في Gmail.</p>
+  <h1>مولّد توقيع Outlook – Cloud Networks</h1>
+  <p>عدّل البيانات، شوف المعاينة مباشرة، وانسخ التوقيع أو نزّله كملف لـ Outlook. التوقيع بأبعاد ثابتة (عرض 560px).</p>
 </header>
 
 <div class="wrap">
@@ -63,19 +63,10 @@
     <input type="text" id="city" class="ltr" value="Riyadh, Saudi Arabia">
 
     <fieldset>
-      <legend>الأيقونات</legend>
-      <div class="icon-strip" id="iconStrip"></div>
-      <label>رابط فولدر الأيقونات (مرفوعة على GitHub Pages)</label>
-      <input type="url" id="iconsBase" class="ltr" value="https://mohassan-mejdaf.github.io/cloud-networks-signature/icons" placeholder="https://mohassan-mejdaf.github.io/cloud-networks-signature/icons">
-      <small class="hint">الأيقونات مرفوعة جاهزة. لو مسحت الرابط، تُستخدم أيقونات مضمّنة في الصفحة.</small>
-      <div class="btns"><button class="ghost" id="dlIcons">تنزيل الأيقونات PNG</button></div>
-    </fieldset>
-
-    <fieldset>
       <legend>اللوجو</legend>
       <label>رابط اللوجو (مرفوع على GitHub Pages)</label>
       <input type="url" id="logoUrl" class="ltr" value="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png" placeholder="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png">
-      <small class="hint">لو تركته فاضي، يُستخدم اللوجو المضمّن في الصفحة.</small>
+      <small class="hint">لو مسحت الرابط، يُستخدم اللوجو المضمّن في الصفحة.</small>
       <label>أو ارفع صورة لوجو أخرى</label>
       <input type="file" id="logoFile" accept="image/*">
     </fieldset>
@@ -84,7 +75,7 @@
       <legend>البنر (أسفل التوقيع)</legend>
       <label>نوع البنر</label>
       <select id="bannerType">
-        <option value="html">بنر HTML (نص وألوان – لا يحتاج صورة)</option>
+        <option value="html">بنر نص وألوان (لا يحتاج صورة)</option>
         <option value="image">صورة بنر</option>
         <option value="none">بدون بنر</option>
       </select>
@@ -119,30 +110,35 @@
         <div id="preview"></div>
       </div>
       <div class="btns">
-        <button class="primary" id="copyBtn">نسخ التوقيع (للصق في Outlook)</button>
+        <button class="primary" id="downloadBtn">تنزيل ملف التوقيع (Outlook الكلاسيك)</button>
+        <button class="ghost" id="copyBtn">نسخ التوقيع (للّصق)</button>
         <button class="ghost" id="copyCodeBtn">نسخ كود HTML</button>
-        <button class="ghost" id="downloadBtn">تنزيل ملف .htm</button>
       </div>
+    </div>
+
+    <div class="card note" style="margin-top:20px">
+      <h2>طريقة الإضافة في Outlook</h2>
+
+      <h3>Outlook الكلاسيك على الكمبيوتر (الطريقة الأضمن)</h3>
+      <ol>
+        <li>في Outlook: <b>File ← Options ← Mail ← Signatures</b> واعمل توقيع جديد باسم <code>Cloud Networks</code>، اكتب فيه أي حرف واحفظ.</li>
+        <li>اضغط <b>تنزيل ملف التوقيع</b> هنا، هينزل ملف <code>Cloud Networks.htm</code>.</li>
+        <li>اقفل Outlook تماماً.</li>
+        <li>اضغط <b>Win + R</b> واكتب <code>%APPDATA%\Microsoft\Signatures</code> واضغط Enter.</li>
+        <li>استبدل ملف <code>Cloud Networks.htm</code> الموجود هناك بالملف اللي نزلته (بنفس الاسم).</li>
+        <li>افتح Outlook، والتوقيع هيظهر بتنسيقه كامل.</li>
+      </ol>
+
+      <h3>اللصق (Outlook الكلاسيك أو الجديد)</h3>
+      <ol>
+        <li>اضغط <b>نسخ التوقيع</b>، وافتح إعدادات التوقيع في Outlook والصق (Ctrl+V).</li>
+        <li>في Outlook الكلاسيك: اضغط زرار <b>(Ctrl)</b> اللي يظهر بعد اللصق واختار <b>Keep Source Formatting</b> (أول أيقونة)، وإلا الألوان والخطوط هتضيع.</li>
+      </ol>
     </div>
 
     <div class="card" style="margin-top:20px">
       <h2>كود HTML</h2>
       <textarea id="code" readonly></textarea>
-    </div>
-
-    <div class="card note" style="margin-top:20px">
-      <h2>طريقة الإضافة في Outlook</h2>
-      <ol>
-        <li>اضغط <b>نسخ التوقيع</b>.</li>
-        <li>في Outlook: <b>File ← Options ← Mail ← Signatures</b> (أو في Outlook الجديد/الويب: <b>Settings ← Account ← Signatures</b>).</li>
-        <li>أنشئ توقيعاً جديداً والصق (Ctrl+V) في خانة التوقيع، ثم احفظ.</li>
-      </ol>
-      <b>ملاحظات لثبات الشكل في Gmail:</b>
-      <ol>
-        <li>التوقيع مبني بجداول وأنماط inline وأبعاد ثابتة للصور، وهي الطريقة التي يحترمها Gmail.</li>
-        <li>الأيقونات صور PNG (Gmail لا يعرض SVG ولا خطوط الأيقونات)، فتظهر بنفس الشكل في كل البرامج.</li>
-        <li>الأفضل رفع اللوجو والأيقونات على موقع الشركة ووضع الروابط. الصور المضمّنة تعمل، لكن Outlook يرسلها كمرفقات داخلية وقد تظهر في Gmail كمرفقات إضافية.</li>
-      </ol>
     </div>
   </div>
 </div>
@@ -151,34 +147,12 @@
 
 <script>
 const EMBEDDED_LOGO = "data:image/png;base64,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";
-const RED = "#E31E24", BLACK = "#111111", GREY = "#555555", LIGHT = "#F4F4F4";
+const RED = "#E31E24", BLACK = "#111111", LIGHT = "#F4F4F4";
 const FONT = "Arial, Helvetica, sans-serif";
 const W = 560;                    // fixed signature width
 const LOGO_RATIO = 211 / 346;     // source logo is 346x211
-const ICON = 22;                  // icon display size (rendered at 2x)
 
-/* ---------- icons: white glyph on red circle, drawn as SVG then turned into PNG ---------- */
-const GLYPHS = {
-  phone:    '<rect x="7" y="2.5" width="10" height="19" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/>',
-  email:    '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><polyline points="3.5,6.5 12,13 20.5,6.5"/>',
-  web:      '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/>',
-  location: '<path d="M12 21.5s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10.5" r="2.3"/>'
-};
-const iconData = {};
-function makeIcon(name){
-  return new Promise(res => {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="${RED}"/><g transform="translate(16 16) scale(1.333)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GLYPHS[name]}</g></svg>`;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas"); c.width = c.height = 64;
-      c.getContext("2d").drawImage(img, 0, 0, 64, 64);
-      res(c.toDataURL("image/png"));
-    };
-    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  });
-}
-
-const ids = ["name","title","mobile","email","website","city","iconsBase","logoUrl","bannerType","bannerTitle","bannerSub","bannerUrl","bannerLink"];
+const ids = ["name","title","mobile","email","website","city","logoUrl","bannerType","bannerTitle","bannerSub","bannerUrl","bannerLink"];
 const $ = id => document.getElementById(id);
 const defaults = {}; ids.forEach(i => defaults[i] = $(i).value);
 let uploadedLogo = "", uploadedBanner = "";
@@ -186,25 +160,21 @@ let uploadedLogo = "", uploadedBanner = "";
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const href = w => { w = (w||"").trim(); return !w ? "" : /^https?:\/\//i.test(w) ? w : "https://" + w; };
 const telHref = t => "tel:" + (t||"").replace(/[^\d+]/g,"");
-// Outlook (Word engine) drops styles on <div> and on <table>, and adds its own link underline:
-// so every text gets a styled <span>, links wrap a span, and backgrounds sit on <td>.
-const sp = (html, size, lh, color, extra = "") => `<span style="${txt(size,lh,color,extra)}">${html}</span>`;
-const link = (url, text, color = BLACK, size = 13, lh = ICON, extra = "") => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${sp(esc(text), size, lh, color, "text-decoration:none;" + extra)}</a>`;
 const txt = (size, lh, color, extra = "") => `font-family:${FONT};font-size:${size}px;line-height:${lh}px;mso-line-height-rule:exactly;color:${color};${extra}`;
+// Outlook (Word engine) ignores styles on <div> and <table> and underlines links:
+// every text sits in a styled <td> AND a styled <span>, links wrap a span, backgrounds sit on <td>.
+const sp = (html, size, lh, color, extra = "") => `<span style="${txt(size,lh,color,extra)}">${html}</span>`;
+const link = (url, text, color, size, lh, extra = "") => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${sp(esc(text), size, lh, color, "text-decoration:none;" + extra)}</a>`;
 
 function data(){
   const d = {}; ids.forEach(i => d[i] = $(i).value.trim());
   d.logo = d.logoUrl || uploadedLogo || EMBEDDED_LOGO;
   d.site = href(d.website);
-  const base = d.iconsBase.replace(/\/+$/,"");
-  d.icon = n => base ? `${href(base)}/${n}.png` : (iconData[n] || "");
-  // icon and text are both vertical-align:middle, so their centres meet whatever font size the mail editor applies
-  const MID = "vertical-align:middle;";
   d.contacts = [];
-  if (d.mobile)  d.contacts.push({icon:"phone",    label:"Mobile", html: link(telHref(d.mobile), d.mobile, BLACK, 13, ICON, MID)});
-  if (d.email)   d.contacts.push({icon:"email",    label:"Email",  html: link("mailto:" + d.email, d.email, BLACK, 13, ICON, MID)});
-  if (d.website) d.contacts.push({icon:"web",      label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""), BLACK, 13, ICON, MID)});
-  if (d.city)    d.contacts.push({icon:"location", label:"City",   html: sp(esc(d.city), 13, ICON, BLACK, MID)});
+  if (d.mobile)  d.contacts.push({label:"Mobile", html: link(telHref(d.mobile), d.mobile, BLACK, 13, 20)});
+  if (d.email)   d.contacts.push({label:"Email",  html: link("mailto:" + d.email, d.email, BLACK, 13, 20)});
+  if (d.website) d.contacts.push({label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""), BLACK, 13, 20)});
+  if (d.city)    d.contacts.push({label:"City",   html: sp(esc(d.city), 13, 20, BLACK)});
   return d;
 }
 
@@ -242,17 +212,18 @@ ${d.site ? `<td width="${VW}" height="64" align="center" valign="middle" bgcolor
   return "";
 }
 
-const outer = (inner, d) => `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
-${inner}
-${banner(d)}
-</table>`;
-
-/* ---------- Card design: logo panel left, icon list right ---------- */
-function buildCard(d){
-  const L = 180;
-  // one cell per line, icon inline next to the text: webmail editors can't stretch a separate icon cell
-  const rows = d.contacts.map((c, i) => { const pb = i < d.contacts.length - 1 ? 6 : 0; return `<tr><td valign="middle" style="padding:0 0 ${pb}px 0;${txt(13,ICON,BLACK,"white-space:nowrap;")}"><img src="${esc(d.icon(c.icon))}" width="${ICON}" height="${ICON}" alt="" align="absmiddle" style="width:${ICON}px;height:${ICON}px;border:0;outline:none;vertical-align:middle;">&nbsp;&nbsp;${c.html}</td></tr>`; }).join("");
-  return outer(`<tr><td style="padding:0;">
+/* Card layout: logo panel left; name, title and labelled contact lines right; banner below */
+function build(){
+  const d = data();
+  const L = 180, LBL = 56;
+  const rows = d.contacts.map((c, i) => {
+    const pb = i < d.contacts.length - 1 ? 4 : 0;
+    return `<tr>
+<td width="${LBL}" valign="top" style="width:${LBL}px;padding:0 0 ${pb}px 0;${txt(12,20,RED,"font-weight:bold;")}">${sp(c.label,12,20,RED,"font-weight:bold;")}</td>
+<td valign="top" style="padding:0 0 ${pb}px 0;${txt(13,20,BLACK,"white-space:nowrap;")}">${c.html}</td>
+</tr>`; }).join("");
+  const html = `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
+<tr><td style="padding:0;">
 <table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
 <tr>
 <td width="${L}" align="center" valign="middle" bgcolor="${LIGHT}" style="width:${L}px;background-color:${LIGHT};padding:22px 0;border-bottom:4px solid ${RED};">
@@ -260,20 +231,18 @@ function buildCard(d){
 </td>
 <td valign="middle" style="padding:0 0 0 22px;">
 <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-<tr><td style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
-<tr><td style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
-<tr><td style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
+<tr><td colspan="2" style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
+<tr><td colspan="2" style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
+<tr><td colspan="2" style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
 ${rows}
 </table>
 </td>
 </tr>
 </table>
-</td></tr>`, d);
-}
-
-function build(){
-  const d = data();
-  return buildCard(d).replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ");
+</td></tr>
+${banner(d)}
+</table>`;
+  return html.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ");
 }
 
 function render(){
@@ -281,12 +250,12 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v9", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-outlook-v1", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
 
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2600); }
 
 async function copyRich(){
   const html = build();
@@ -295,13 +264,12 @@ async function copyRich(){
       "text/html": new Blob([html], {type:"text/html"}),
       "text/plain": new Blob([$("preview").innerText], {type:"text/plain"})
     })]);
-    toast("تم نسخ التوقيع ✓ الصقه في Outlook");
   } catch(e){
     const r = document.createRange(); r.selectNodeContents($("preview"));
     const s = getSelection(); s.removeAllRanges(); s.addRange(r);
     document.execCommand("copy"); s.removeAllRanges();
-    toast("تم نسخ التوقيع ✓");
   }
+  toast("تم النسخ ✓ في Outlook الكلاسيك اختار Keep Source Formatting بعد اللصق");
 }
 
 function readFile(file, cb){ const fr = new FileReader(); fr.onload = () => cb(fr.result); fr.readAsDataURL(file); }
@@ -309,10 +277,8 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v9")||"null");
-  if (s){
-    ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
-  }
+  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v1")||"null");
+  if (s) ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
 } catch(e){}
 
 ids.forEach(i => { $(i).addEventListener("input", render); $(i).addEventListener("change", render); });
@@ -321,19 +287,17 @@ $("bannerFile").addEventListener("change", e => { const f=e.target.files[0]; if 
 $("copyBtn").onclick = copyRich;
 $("copyCodeBtn").onclick = async () => { try { await navigator.clipboard.writeText(build()); } catch(e){ $("code").select(); document.execCommand("copy"); } toast("تم نسخ كود HTML ✓"); };
 $("downloadBtn").onclick = () => {
-  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Signature</title></head><body style="margin:0;">${build()}</body></html>`;
-  download(URL.createObjectURL(new Blob([doc], {type:"text/html"})), "Cloud Networks.htm");
+  // Outlook signature file: UTF-8 with BOM, Office HTML namespaces
+  const doc = `<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="Generator" content="Microsoft Word 15"><title>Cloud Networks</title></head><body lang="EN-US" style="margin:0;">${build()}</body></html>`;
+  download(URL.createObjectURL(new Blob(["﻿" + doc], {type:"text/html;charset=utf-8"})), "Cloud Networks.htm");
+  toast("تم التنزيل ✓ انقله لفولدر Signatures (الخطوات تحت)");
 };
-$("dlIcons").onclick = () => Object.keys(GLYPHS).forEach((n, i) => setTimeout(() => download(iconData[n], n + ".png"), i * 300));
 $("resetBtn").onclick = () => {
   ids.forEach(i => $(i).value = defaults[i]);
   uploadedLogo = uploadedBanner = ""; $("logoFile").value = $("bannerFile").value = ""; render();
 };
 
-Promise.all(Object.keys(GLYPHS).map(async n => { iconData[n] = await makeIcon(n); })).then(() => {
-  $("iconStrip").innerHTML = Object.keys(GLYPHS).map(n => `<img src="${iconData[n]}" alt="${n}" title="${n}.png">`).join("");
-  render();
-});
+render();
 </script>
 </body>
 </html>
