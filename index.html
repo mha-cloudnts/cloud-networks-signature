@@ -81,7 +81,7 @@
     <fieldset>
       <legend>اللوجو</legend>
       <label>رابط اللوجو (مرفوع على GitHub Pages)</label>
-      <input type="url" id="logoUrl" class="ltr" value="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png" placeholder="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png">
+      <input type="url" id="logoUrl" class="ltr" value="https://mha-cloudnts.github.io/cloud-networks-signature/logo.png" placeholder="https://mha-cloudnts.github.io/cloud-networks-signature/logo.png">
       <small class="hint">لو مسحت الرابط، يُستخدم اللوجو المضمّن في الصفحة.</small>
       <label>أو ارفع صورة لوجو أخرى</label>
       <input type="file" id="logoFile" accept="image/*">
@@ -284,7 +284,7 @@ function render(){
   fitPreview();
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-outlook-v4", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-outlook-v5", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -311,7 +311,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v4")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v5")||"null");
   if (s) ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
 } catch(e){}
 
