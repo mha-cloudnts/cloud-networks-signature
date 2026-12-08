@@ -215,13 +215,11 @@ ${d.site ? `<td width="${VW}" height="64" align="center" valign="middle" bgcolor
 /* Card layout: logo panel left; name, title and labelled contact lines right; banner below */
 function build(){
   const d = data();
-  const L = 180, LBL = 56;
+  const L = 180;
+  // one line per contact: "Mobile: +966…" (red label, value right after it)
   const rows = d.contacts.map((c, i) => {
     const pb = i < d.contacts.length - 1 ? 4 : 0;
-    return `<tr>
-<td width="${LBL}" valign="top" style="width:${LBL}px;padding:0 0 ${pb}px 0;${txt(12,20,RED,"font-weight:bold;")}">${sp(c.label,12,20,RED,"font-weight:bold;")}</td>
-<td valign="top" style="padding:0 0 ${pb}px 0;${txt(13,20,BLACK,"white-space:nowrap;")}">${c.html}</td>
-</tr>`; }).join("");
+    return `<tr><td valign="top" style="padding:0 0 ${pb}px 0;${txt(13,20,BLACK,"white-space:nowrap;")}">${sp(c.label + ":",13,20,RED,"font-weight:bold;")}${sp("&nbsp;",13,20,BLACK)}${c.html}</td></tr>`; }).join("");
   const html = `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
 <tr><td style="padding:0;">
 <table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
@@ -231,9 +229,9 @@ function build(){
 </td>
 <td valign="middle" style="padding:0 0 0 22px;">
 <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
-<tr><td colspan="2" style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
-<tr><td colspan="2" style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
-<tr><td colspan="2" style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
+<tr><td style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
+<tr><td style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
+<tr><td style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
 ${rows}
 </table>
 </td>
@@ -250,7 +248,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-outlook-v1", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-outlook-v2", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -277,7 +275,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v1")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v2")||"null");
   if (s) ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
 } catch(e){}
 

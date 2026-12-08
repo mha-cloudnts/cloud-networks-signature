@@ -4,7 +4,7 @@ Live page: https://mohassan-mejdaf.github.io/cloud-networks-signature/
 
 Edit the signature details (name, title, mobile, email, website, city, logo, banner), preview it live, then add it to Outlook.
 
-- Card layout: logo panel, name and title, labelled contact lines, banner below
+- Card layout: logo panel, name and title, one-line contacts (Mobile: …), banner below
 - Fixed 560px width; built with tables, every text styled on its cell and span so Outlook (Word engine) keeps fonts and colours
 - Logo is loaded from https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png (also embedded in `index.html` as a fallback)
 
