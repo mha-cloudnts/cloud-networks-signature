@@ -65,16 +65,16 @@
     <fieldset>
       <legend>الأيقونات</legend>
       <div class="icon-strip" id="iconStrip"></div>
-      <label>رابط فولدر الأيقونات على موقعكم (اختياري – مُفضّل)</label>
-      <input type="url" id="iconsBase" class="ltr" placeholder="https://cloudnetworks.com/signature">
-      <small class="hint">نزّل الأيقونات بالزرار تحت، ارفعها على الموقع بنفس الأسماء (phone.png, email.png, web.png, location.png) وحط رابط الفولدر هنا.</small>
+      <label>رابط فولدر الأيقونات (مرفوعة على GitHub Pages)</label>
+      <input type="url" id="iconsBase" class="ltr" value="https://mohassan-mejdaf.github.io/cloud-networks-signature/icons" placeholder="https://mohassan-mejdaf.github.io/cloud-networks-signature/icons">
+      <small class="hint">الأيقونات مرفوعة جاهزة. لو مسحت الرابط، تُستخدم أيقونات مضمّنة في الصفحة.</small>
       <div class="btns"><button class="ghost" id="dlIcons">تنزيل الأيقونات PNG</button></div>
     </fieldset>
 
     <fieldset>
       <legend>اللوجو</legend>
-      <label>رابط اللوجو على الإنترنت (مُفضّل)</label>
-      <input type="url" id="logoUrl" class="ltr" placeholder="https://cloudnetworks.com/logo.png">
+      <label>رابط اللوجو (مرفوع على GitHub Pages)</label>
+      <input type="url" id="logoUrl" class="ltr" value="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png" placeholder="https://mohassan-mejdaf.github.io/cloud-networks-signature/logo.png">
       <small class="hint">لو تركته فاضي، يُستخدم اللوجو المضمّن في الصفحة.</small>
       <label>أو ارفع صورة لوجو أخرى</label>
       <input type="file" id="logoFile" accept="image/*">
@@ -274,7 +274,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v2", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -302,7 +302,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v2")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
