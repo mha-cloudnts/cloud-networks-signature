@@ -49,6 +49,8 @@
   <!-- FORM -->
   <div class="card">
     <h2>بيانات التوقيع</h2>
+    <label>عبارة الختام</label>
+    <input type="text" id="closing" class="ltr" value="Best regards,">
     <label>الاسم</label>
     <input type="text" id="name" class="ltr" value="Mohamed Ahmed">
     <label>المسمى الوظيفي (Title)</label>
@@ -106,7 +108,7 @@
     <div class="card">
       <h2>المعاينة</h2>
       <div class="preview-box">
-        <div class="mail-head">Hello,<br><br>Thank you for your email…<br><br>Best regards,</div>
+        <div class="mail-head">Hello,<br><br>Thank you for your email…</div>
         <div id="preview"></div>
       </div>
       <div class="btns">
@@ -152,7 +154,7 @@ const FONT = "Arial, Helvetica, sans-serif";
 const W = 560;                    // fixed signature width
 const LOGO_RATIO = 211 / 346;     // source logo is 346x211
 
-const ids = ["name","title","mobile","email","website","city","logoUrl","bannerType","bannerTitle","bannerSub","bannerUrl","bannerLink"];
+const ids = ["closing","name","title","mobile","email","website","city","logoUrl","bannerType","bannerTitle","bannerSub","bannerUrl","bannerLink"];
 const $ = id => document.getElementById(id);
 const defaults = {}; ids.forEach(i => defaults[i] = $(i).value);
 let uploadedLogo = "", uploadedBanner = "";
@@ -228,6 +230,10 @@ function build(){
   const L = 180, GAP = 22, R = W - L - GAP, LOGO_W = 140;
   const line = c => `<tr><td style="${txt(13,20,BLACK,"white-space:nowrap;")}"><span style="color:${RED};font-weight:bold;">${c.label}:</span>&nbsp;${c.html}</td></tr>`;
   const html = `<table ${T} width="${W}" style="width:${W}px;border-collapse:collapse;font-family:${FONT};">
+${d.closing ? `<tr><td style="${txt(14,18,"#555555")}">${esc(d.closing)}</td></tr>
+${gapRow(10)}
+${gapRow(1, "#E4E4E4")}
+${gapRow(18)}` : ""}
 <tr><td>
 <table ${T} width="${W}" style="width:${W}px;border-collapse:collapse;table-layout:fixed;">
 <tr>
@@ -263,7 +269,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-outlook-v3", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-outlook-v4", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -290,7 +296,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v3")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-outlook-v4")||"null");
   if (s) ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
 } catch(e){}
 
