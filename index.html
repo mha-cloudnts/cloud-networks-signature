@@ -186,7 +186,10 @@ let uploadedLogo = "", uploadedBanner = "";
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const href = w => { w = (w||"").trim(); return !w ? "" : /^https?:\/\//i.test(w) ? w : "https://" + w; };
 const telHref = t => "tel:" + (t||"").replace(/[^\d+]/g,"");
-const link = (url, text, color = BLACK) => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${esc(text)}</a>`;
+// Outlook (Word engine) drops styles on <div> and on <table>, and adds its own link underline:
+// so every text gets a styled <span>, links wrap a span, and backgrounds sit on <td>.
+const sp = (html, size, lh, color, extra = "") => `<span style="${txt(size,lh,color,extra)}">${html}</span>`;
+const link = (url, text, color = BLACK, size = 13, lh = ICON, extra = "") => `<a href="${esc(url)}" style="color:${color};text-decoration:none;">${sp(esc(text), size, lh, color, "text-decoration:none;" + extra)}</a>`;
 const txt = (size, lh, color, extra = "") => `font-family:${FONT};font-size:${size}px;line-height:${lh}px;mso-line-height-rule:exactly;color:${color};${extra}`;
 
 function data(){
@@ -199,7 +202,7 @@ function data(){
   if (d.mobile)  d.contacts.push({icon:"phone",    label:"Mobile", html: link(telHref(d.mobile), d.mobile)});
   if (d.email)   d.contacts.push({icon:"email",    label:"Email",  html: link("mailto:" + d.email, d.email)});
   if (d.website) d.contacts.push({icon:"web",      label:"Web",    html: link(d.site, d.website.replace(/^https?:\/\//i,""))});
-  if (d.city)    d.contacts.push({icon:"location", label:"City",   html: esc(d.city)});
+  if (d.city)    d.contacts.push({icon:"location", label:"City",   html: sp(esc(d.city), 13, ICON, BLACK)});
   return d;
 }
 
@@ -209,21 +212,20 @@ function logoImg(d, w){
   return d.site ? `<a href="${esc(d.site)}" style="text-decoration:none;">${img}</a>` : img;
 }
 
-function iconCell(d, name, pb = 0){
-  return `<td width="${ICON + 8}" height="${ICON}" valign="middle" style="width:${ICON + 8}px;height:${ICON}px;padding:0 0 ${pb}px 0;line-height:${ICON}px;"><img src="${esc(d.icon(name))}" width="${ICON}" height="${ICON}" alt="" style="display:block;width:${ICON}px;height:${ICON}px;border:0;outline:none;"></td>`;
-}
-
 function banner(d){
   if (d.bannerType === "html"){
+    const VW = 110, MW = W - 8 - (d.site ? VW : 0);
     return `<tr><td style="padding:16px 0 0 0;">
-<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;background-color:${BLACK};" bgcolor="${BLACK}">
+<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
 <tr>
-<td width="8" bgcolor="${RED}" style="width:8px;background-color:${RED};font-size:0;line-height:0;">&nbsp;</td>
-<td height="64" valign="middle" style="height:64px;padding:0 16px;">
-<div style="${txt(14,20,"#ffffff","font-weight:bold;")}">${esc(d.bannerTitle)}</div>
-<div style="${txt(11,16,"#bbbbbb")}">${esc(d.bannerSub)}</div>
+<td width="8" bgcolor="${RED}" style="width:8px;background-color:${RED};font-size:1px;line-height:1px;">&nbsp;</td>
+<td width="${MW}" height="64" valign="middle" bgcolor="${BLACK}" style="width:${MW}px;height:64px;background-color:${BLACK};padding:0 16px;">
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(14,20,"#ffffff","font-weight:bold;")}">${sp(esc(d.bannerTitle),14,20,"#ffffff","font-weight:bold;")}</td></tr>
+<tr><td bgcolor="${BLACK}" style="background-color:${BLACK};${txt(11,16,"#bbbbbb")}">${sp(esc(d.bannerSub),11,16,"#bbbbbb")}</td></tr>
+</table>
 </td>
-${d.site ? `<td width="110" align="center" valign="middle" bgcolor="${RED}" style="width:110px;background-color:${RED};${txt(12,16,"#ffffff","font-weight:bold;")}"><a href="${esc(d.site)}" style="color:#ffffff;text-decoration:none;display:block;padding:24px 0;">Visit Us &rsaquo;</a></td>` : ""}
+${d.site ? `<td width="${VW}" height="64" align="center" valign="middle" bgcolor="${RED}" style="width:${VW}px;height:64px;background-color:${RED};${txt(12,16,"#ffffff","font-weight:bold;")}">${link(d.site, "Visit Us ›", "#ffffff", 12, 16, "font-weight:bold;")}</td>` : ""}
 </tr>
 </table>
 </td></tr>`;
@@ -238,7 +240,7 @@ ${d.site ? `<td width="110" align="center" valign="middle" bgcolor="${RED}" styl
   return "";
 }
 
-const outer = (inner, d) => `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;font-family:${FONT};">
+const outer = (inner, d) => `<table cellpadding="0" cellspacing="0" border="0" width="${W}" style="width:${W}px;border-collapse:collapse;">
 ${inner}
 ${banner(d)}
 </table>`;
@@ -255,10 +257,12 @@ function buildCard(d){
 <table cellpadding="0" cellspacing="0" border="0" align="center" style="border-collapse:collapse;margin:0 auto;"><tr><td>${logoImg(d, 140)}</td></tr></table>
 </td>
 <td valign="middle" style="padding:0 0 0 22px;">
-<div style="${txt(20,26,BLACK,"font-weight:bold;")}">${esc(d.name)}</div>
-<div style="${txt(13,18,RED,"font-weight:bold;")}">${esc(d.title)}</div>
-<table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;margin:8px 0 10px 0;"><tr><td style="border-top:2px solid ${RED};font-size:0;line-height:0;">&nbsp;</td></tr></table>
-<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">${rows}</table>
+<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+<tr><td style="${txt(20,26,BLACK,"font-weight:bold;")}">${sp(esc(d.name),20,26,BLACK,"font-weight:bold;")}</td></tr>
+<tr><td style="${txt(13,18,RED,"font-weight:bold;")}">${sp(esc(d.title),13,18,RED,"font-weight:bold;")}</td></tr>
+<tr><td style="padding:8px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0" width="40" style="width:40px;border-collapse:collapse;"><tr><td width="40" style="width:40px;border-top:2px solid ${RED};font-size:1px;line-height:1px;mso-line-height-rule:exactly;">&nbsp;</td></tr></table></td></tr>
+${rows}
+</table>
 </td>
 </tr>
 </table>
@@ -275,7 +279,7 @@ function render(){
   $("preview").innerHTML = html;
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
-  try { localStorage.setItem("cn-signature-v7", JSON.stringify(save)); } catch(e){}
+  try { localStorage.setItem("cn-signature-v8", JSON.stringify(save)); } catch(e){}
   $("bannerHtmlFields").style.display = $("bannerType").value === "html" ? "" : "none";
   $("bannerImgFields").style.display  = $("bannerType").value === "image" ? "" : "none";
 }
@@ -303,7 +307,7 @@ function download(url, name){ const a = document.createElement("a"); a.href = ur
 
 // restore saved values
 try {
-  const s = JSON.parse(localStorage.getItem("cn-signature-v7")||"null");
+  const s = JSON.parse(localStorage.getItem("cn-signature-v8")||"null");
   if (s){
     ids.forEach(i => { if (s[i] !== undefined) $(i).value = s[i]; });
   }
