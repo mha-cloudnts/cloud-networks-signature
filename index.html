@@ -11,7 +11,8 @@
   header h1{margin:0;font-size:19px}
   header p{margin:4px 0 0;font-size:13px;color:#bbb}
   .wrap{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px;max-width:1280px;margin:0 auto}
-  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .wrap>*{min-width:0}
+  @media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
   .card{background:#fff;border-radius:10px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .card h2{margin:0 0 12px;font-size:15px;border-right:3px solid #E31E24;padding-right:8px}
   label{display:block;font-size:12px;color:#555;margin:10px 0 4px}
@@ -37,6 +38,19 @@
   .note ol{padding-right:20px;margin:4px 0}
   .note code{direction:ltr;unicode-bidi:embed;background:#f3f3f4;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12.5px}
   small.hint{display:block;color:#888;font-size:11.5px;margin-top:3px}
+  .note code{overflow-wrap:anywhere}
+  #previewFit{overflow:hidden}
+  /* phones */
+  @media (max-width:600px){
+    header{padding:14px 16px}
+    header h1{font-size:17px}
+    header p{font-size:12.5px;line-height:1.6}
+    .wrap{padding:12px;gap:12px}
+    .card{padding:14px}
+    .preview-box{padding:12px}
+    .btns button{flex:1 1 100%;padding:12px 14px;font-size:15px}
+    input[type=text],input[type=url],input[type=email],input[type=tel],select{font-size:16px;padding:10px 12px} /* 16px stops iOS zooming into fields */
+  }
 </style>
 </head>
 <body>
@@ -108,8 +122,8 @@
     <div class="card">
       <h2>المعاينة</h2>
       <div class="preview-box">
-        <div class="mail-head">Hello,<br><br>Thank you for your email…</div>
-        <div id="preview"></div>
+        <div id="previewFit"><div id="previewZoom"><div class="mail-head">Hello,<br><br>Thank you for your email…</div>
+        <div id="preview"></div></div></div>
       </div>
       <div class="btns">
         <button class="primary" id="downloadBtn">تنزيل ملف التوقيع (Outlook الكلاسيك)</button>
@@ -267,6 +281,7 @@ ${banner(d)}
 function render(){
   const html = build();
   $("preview").innerHTML = html;
+  fitPreview();
   $("code").value = html;
   const save = {}; ids.forEach(i => save[i] = $(i).value);
   try { localStorage.setItem("cn-signature-outlook-v4", JSON.stringify(save)); } catch(e){}
@@ -316,6 +331,14 @@ $("resetBtn").onclick = () => {
   uploadedLogo = uploadedBanner = ""; $("logoFile").value = $("bannerFile").value = ""; render();
 };
 
+// on narrow screens shrink the preview to fit (the copied/downloaded signature stays 560px)
+function fitPreview(){
+  const box = $("previewFit"), sig = $("previewZoom");
+  sig.style.zoom = 1;
+  const s = Math.min(1, box.clientWidth / (W + 2));
+  sig.style.zoom = s < 1 ? s.toFixed(3) : "";
+}
+addEventListener("resize", fitPreview);
 render();
 </script>
 </body>
